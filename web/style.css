@@ -1,0 +1,36 @@
+*{box-sizing:border-box}
+body{margin:0;background:#0c1013;color:#eef3f4;font:16px/1.5 system-ui,sans-serif}
+header,main{width:min(1120px,92%);margin:auto}
+header,.row,.device{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{height:80px;border-bottom:1px solid #293238;margin-bottom:54px}
+header b{font-size:24px;letter-spacing:-1px}
+i{background:#a7f5c6;color:#101815;border-radius:9px;padding:0 7px;font-style:normal}
+header span{margin-right:auto;border-left:1px solid #394143;padding-left:16px;margin-left:10px}
+a{color:inherit;text-decoration:none}
+small,.legend,em,#log,footer{font:13px/1.6 monospace}
+small,.legend,output,#rate{color:#a7f5c6}
+h1{font-size:clamp(32px,5vw,54px);letter-spacing:-.055em;margin:6px 0;line-height:1.2}
+p,footer,header span,#progress,#log{color:#a5b1bb}
+p{margin:5px 0 26px}
+.grid{display:grid;grid-template-columns:1.95fr 1fr;gap:20px}
+section{background:#141a1f;border:1px solid #2b343b;border-radius:20px;padding:clamp(18px,3vw,32px)}
+aside{display:grid;gap:20px;grid-template-rows:auto 1fr}
+strong{font-size:21px}
+em{color:#a7f5c6;background:#20342e;border-radius:7px;padding:3px 8px}
+.off em{background:#392d22;color:#ffce95}
+output{font-size:54px;letter-spacing:-3px;font-weight:550}
+#blocks{display:grid;grid-template-columns:repeat(32,1fr);gap:4px}
+#blocks div{height:16px;background:#303b44;border-radius:3px}
+#blocks .ok{background:#a7f5c6}
+#blocks .reuse{background:#9f9afa}
+.legend{margin:12px 0 32px}
+.legend span{color:#afa9ff}
+canvas{width:100%;height:150px;background:repeating-linear-gradient(#293238 0 1px,transparent 1px 37px);margin-top:20px}
+h2{font-size:18px;margin:0}
+.device{padding:16px 0;border-bottom:1px solid #30383f}
+button{display:block;width:100%;border:none;border-radius:10px;padding:14px;background:#a7f5c6;color:#09281c;font:bold 15px system-ui;cursor:pointer;margin-top:20px}
+#reset{background:#263038;color:#f2f5f7;margin-top:10px}
+button:hover,a:hover{filter:brightness(1.2);text-decoration:underline}
+#log div{margin-top:10px}
+footer{margin:24px 0 40px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}header{margin-bottom:28px}header span{display:none}#blocks{gap:2px}#progress{font-size:13px}}

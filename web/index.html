@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; base-uri 'none'; object-src 'none'">
+<title>Relay · Transfer lab</title><link rel="stylesheet" href="style.css">
+<header><b><i>⟫</i> Relay</b><span>Transfer lab</span><a href="https://github.com/abhinavansh18/relay">GitHub ↗</a></header>
+<main>
+<small>01 &nbsp; / &nbsp; LOCAL SIMULATION</small>
+<h1>Transfer monitor</h1>
+<p>Disconnect the receiver mid-transfer. Reconnect to resume from the last verified block.</p>
+<div class="grid">
+<section><div class="row"><strong>Atlas.raw</strong><em id="state" role="status">Preparing</em></div>
+<p>Studio Mac &nbsp; → &nbsp; Archive NAS</p>
+<div class="row"><output id="percent">0%</output><span id="progress"></span></div>
+<div id="blocks"></div>
+<div class="legend">■ Verified &nbsp; <span>■ Reused</span></div>
+<div class="row"><h2>Throughput</h2><strong id="rate">0 MiB/s</strong></div>
+<canvas height="150" width="760" aria-label="Local processing throughput over the last 30 seconds"></canvas>
+<div class="row"><small>−30 s</small><small>NOW</small></div>
+</section>
+<aside><section><h2>Devices</h2><div class="device">▣　Studio Mac <em>Source</em></div><div class="device">▤　Archive NAS <em id="peer">Online</em></div>
+<button id="toggle">Disconnect receiver</button>
+<button id="reset">Restart demo</button></section>
+<section><h2>Event log</h2><div id="log" role="log"></div></section></aside>
+</div><footer>Generated sample · SHA-256 · No files or device credentials leave this browser.</footer>
+</main><script src="lab.js"></script></html>
