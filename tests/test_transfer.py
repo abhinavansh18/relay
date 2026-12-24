@@ -54,3 +54,12 @@ class Transfer(unittest.TestCase):
         with database() as db:
             db.execute("UPDATE blocks SET data=x'00'")
         self.assertEqual(self.client.post("/jobs/" + job + "/verify").status_code, 409)
+
+        self.assertEqual(send(self.client, self.path)["sent"], 1)
+
+    def test_quota(self):
+        with patch.dict(os.environ, RELAY_QUOTA="1"):
+            self.assertEqual(
+                self.client.put("/blocks/" + digest(b"a"), content=b"a").status_code,
+                507,
+            )

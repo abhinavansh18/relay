@@ -11,6 +11,7 @@ def request(client, method, path, **kwargs):
         try:
             r = client.request(method, path, **kwargs)
             if r.status_code not in (429, 502, 503, 504) or attempt == 4:
+                r.extensions["retried"] = attempt > 0
                 return r.raise_for_status()
         except httpx.TransportError:
             if attempt == 4:
@@ -41,8 +42,8 @@ def send(client, path, workers=4, interrupt=None):
         with path.open("rb") as f:
             f.seek(offsets[key])
             data = f.read(BLOCK)
-        request(client, "PUT", "/blocks/" + key, content=data)
-        return len(data)
+        response = request(client, "PUT", "/blocks/" + key, content=data)
+        return len(data), response.extensions["retried"]
 
     pending = set()
     queue = list(plan["missing"])
@@ -53,12 +54,15 @@ def send(client, path, workers=4, interrupt=None):
             while queue and len(pending) < window:
                 pending.add(pool.submit(upload, queue.pop()))
             ready, pending = wait(pending, return_when=FIRST_COMPLETED)
+            congested = False
             for future in ready:
-                sent += future.result()
+                size, retried = future.result()
+                congested |= retried
+                sent += size
                 count += 1
                 if count == interrupt:
                     raise InterruptedError("Injected disconnect")
-            window = min(workers, window + 1)
+            window = max(1, window // 2) if congested else min(workers, window + 1)
     request(client, "POST", "/jobs/" + plan["id"] + "/verify")
     return dict(id=plan["id"], sent=sent, blocks=count)
 

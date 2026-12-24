@@ -69,6 +69,7 @@ def plan(m: Manifest):
     manifest = json.dumps(m.blocks)
     job = digest(m.model_dump_json().encode())
     with writes, database() as db:
+        check_space(db, len(manifest))
         db.execute(
             "INSERT OR IGNORE INTO jobs(id,name,manifest,sha) VALUES(?,?,?,?)",
             (job, m.name, manifest, m.sha),
@@ -93,14 +94,16 @@ async def put(key: str, request: Request):
     return await run_in_threadpool(save, key, data)
 
 
+def check_space(db, size):
+    if db.execute(
+        "SELECT page_count * page_size FROM pragma_page_count(),pragma_page_size()"
+    ).fetchone()[0] + size + 16384 > int(os.getenv("RELAY_QUOTA", 20 * 1024**3)):
+        raise HTTPException(507)
+
+
 def save(key, data):
     with writes, database() as db:
-        if db.execute(
-            "SELECT page_count * page_size FROM pragma_page_count(),pragma_page_size()"
-        ).fetchone()[0] + len(data) + 16384 > int(
-            os.getenv("RELAY_QUOTA", 20 * 1024**3)
-        ):
-            raise HTTPException(507)
+        check_space(db, len(data))
         db.execute("INSERT OR IGNORE INTO blocks VALUES(?,?)", (key, data))
     return {"bytes": len(data)}
 
@@ -110,7 +113,9 @@ def read_block(db, key):
     if not row:
         raise HTTPException(409, "Missing block")
     if digest(row[0]) != key:
-        raise HTTPException(409, "Corrupt block")
+        db.execute("DELETE FROM blocks WHERE hash=? AND data=?", (key, row[0]))
+        db.commit()
+        raise HTTPException(409, "Corrupt block, retry upload")
     return row[0]
 
 
