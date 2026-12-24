@@ -36,6 +36,19 @@ class Transfer(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             receive(self.client, result["id"], out)
 
+    def test_download_reuses_local_blocks(self):
+        a, b = b"A" * BLOCK, b"B" * BLOCK
+        self.path.write_bytes(a + b + a + b + a + b"tail")
+        job = send(self.client, self.path)["id"]
+        out = self.path.with_suffix(".out")
+        part = out.with_name(out.name + "." + job + ".part")
+        part.write_bytes(a + b"damaged")
+        with patch.object(self.client, "request", wraps=self.client.request) as calls:
+            receive(self.client, job, out)
+        self.assertEqual(out.read_bytes(), self.path.read_bytes())
+        gets = [c.args[1] for c in calls.call_args_list if c.args[1].startswith("/blocks/")]
+        self.assertEqual(gets, ["/blocks/" + digest(b), "/blocks/" + digest(b"tail")])
+
     def test_access(self):
         self.assertEqual(self.client.put("/blocks/bad", content=b"x").status_code, 422)
         self.assertEqual(

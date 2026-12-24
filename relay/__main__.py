@@ -73,16 +73,25 @@ def receive(client, job, path):
     manifest = request(client, "GET", "/jobs/" + job).json()
     part = path.with_name(path.name + "." + job + ".part")
     sha = hashlib.sha256()
+    verified_offsets = {}
     with part.open("r+b" if part.exists() else "x+b") as f:
         for key in manifest["blocks"]:
             pos = f.tell()
             data = f.read(BLOCK)
             if digest(data) != key:
-                data = request(client, "GET", "/blocks/" + key).content
-                if digest(data) != key:
-                    raise ValueError("Damaged download")
+                # Reuse a verified prefix without caching entire blocks in RAM.
+                reuse = False
+                if key in verified_offsets:
+                    f.seek(verified_offsets[key])
+                    data = f.read(BLOCK)
+                    reuse = digest(data) == key
+                if not reuse:
+                    data = request(client, "GET", "/blocks/" + key).content
+                    if digest(data) != key:
+                        raise ValueError("Damaged download")
                 f.seek(pos)
                 f.write(data)
+            verified_offsets[key] = pos
             sha.update(data)
         f.truncate()
         f.flush()
