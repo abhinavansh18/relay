@@ -1,0 +1,5 @@
+*
+!relay/
+!relay/*.py
+!requirements.txt
+**/__pycache__/
