@@ -10,13 +10,13 @@ from relay.__main__ import send, receive
 
 
 @contextmanager
-def server(port, client):
+def server(port, client, *, limited=False):
     p = subprocess.Popen(
         [
             sys.executable,
             "-m",
             "uvicorn",
-            "relay.api:app",
+            "tests.limited:app" if limited else "relay.api:app",
             "--port",
             str(port),
             "--log-level",
